@@ -9,14 +9,22 @@ Load it through jsDelivr, pinned to a commit so it never changes under a board:
 
 ```html
 <div id="sb"></div>
-<script src="https://cdn.jsdelivr.net/gh/OWNER/study-board@COMMIT/board.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/OWNER/study-board@vX.Y.Z/board.js"></script>
 <script>SB({ key: 'demo', title: 'Demo', parts: [ /* … */ ] });</script>
 ```
 
-A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL.
+Each release is a version tag (for example `v1.3.0`) and never changes. An update ships as a new tag, and boards switch to it by changing the tag in the URL.
 
 This repository holds only the engine. No problems, answer keys, or personal data belong here.
 
 ## Affirmations
 
 `aff.json` holds the affirmation lines (`L`, 1000 lines; `G`, growth lines after a fixed miss). `board.js` fetches it from the same pinned commit and shows the lines in a fixed order, remembering its place in the browser, so a line comes back only after all 1000 have been shown. If the file cannot load, the engine falls back to a smaller built-in set.
+
+## Static boards
+
+`SS(data)` builds a read-only board in `<div id="sb">` from a list of blocks: `{q, l}` box, `{s, y, w, k, c}` numbered step (title, why, work, key label, color), `{row, jn}` piece row, `{pt, a}` put it together, `{turn}` your turn, `{h}` raw HTML. Options: `t` title, `aff` affirmation in the first box, `more` the two ask-again buttons, `nokey` hides the color key.
+
+## Checks
+
+`test/check.js` runs on every push (GitHub Actions) and fails if `board.js` has a syntax error or `aff.json` is malformed.
