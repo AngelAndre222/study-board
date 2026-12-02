@@ -9,11 +9,11 @@ Load it through jsDelivr, pinned to a commit so it never changes under a board:
 
 ```html
 <div id="sb"></div>
-<script src="https://cdn.jsdelivr.net/gh/OWNER/study-board@vX.Y.Z/board.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/OWNER/study-board@COMMIT/board.js"></script>
 <script>SB({ key: 'demo', title: 'Demo', parts: [ /* … */ ] });</script>
 ```
 
-Each release is a version tag (for example `v1.3.0`) and never changes. An update ships as a new tag, and boards switch to it by changing the tag in the URL.
+A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL. `window.SB.version` names the release (v1.3.0).
 
 This repository holds only the engine. No problems, answer keys, or personal data belong here.
 
