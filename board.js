@@ -1,5 +1,5 @@
 var SBBASE=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
-/* study-board v1.3.0 · engine for color-coded study boards · github.com — see README */
+/* study-board v1.4.0 · engine for color-coded study boards · github.com — see README */
 function r1(v){return Math.round(v*10)/10}
 function fr(t,b){return'<span class="f"><span>'+t+'</span><span>'+b+'</span></span>'}
 function mol(A,B,L,C,w,h,d,x,dw){var s='<svg viewBox="0 0 '+w+' '+h+'" width="'+(dw||w)+'" style="max-width:100%;height:auto" role="img"><title>'+d+'</title><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
@@ -17,11 +17,12 @@ var CSS='.board{--c1:#185FA5;--c2:#0F6E56;--c3:#534AB7;--c4:#993C1D;--c5:#993556
 function addCss(){if(document.getElementById('sb-css'))return;var s=document.createElement('style');s.id='sb-css';s.textContent=CSS;(document.head||document.documentElement).appendChild(s)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 addCss();
-window.SB=function(D,el){addCss();var box=typeof el=='string'?document.getElementById(el):el||document.getElementById('sb');
+function prep(D){var P=D.parts||(D.parts=[]);if(!D.key){var s=(D.title||'')+'|'+P.map(function(x){return x.id}).join(','),h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;D.key='sb-'+h.toString(36)}if(!D.photo)D.photo='I finished my board. I am attaching one photo of all my paper work. Check it against the key, part by part.';P.forEach(function(x){var q=x.q==null?'':String(x.q);if(q&&q.indexOf('<')<0)q='<p>'+q+'</p>';if(x.pt!=null&&q.indexOf('class="lab"')<0)q='<p class="lab">'+(x.c||x.id)+' · '+x.pt+(x.pt==1?' pt':' pts')+'</p>'+q;x.q=q;var d=x.d;if(typeof d=='string')x.d=['',[],'',d];else if(Array.isArray(d)&&d.length<4)x.d=[d[0]||'',[],d[2]||'',d[1]||''];else if(Array.isArray(d)&&!Array.isArray(d[1]))d[1]=[]});return D}
+window.SB=function(D,el){addCss();D=prep(D);var box=typeof el=='string'?document.getElementById(el):el||document.getElementById('sb');
 if(!box){box=document.createElement('div');document.body.appendChild(box)}
 box.innerHTML='<div class="board"><p class="lab">'+esc(D.title||'Study board')+'</p><div class="nav" id="nav" aria-label="Parts"></div><p class="lab" id="stg">Loading</p><div class="bar"><span id="fill"></span></div><div id="main"><div class="q">Loading your board…</div></div><div class="pin"><button id="bk">← Back</button><button id="nx">Next part →</button><span class="lab" id="note" role="status"></span></div><div class="key"><span><span class="sw s1"></span>step 1</span><span><span class="sw s2"></span>step 2</span><span><span class="sw s3"></span>step 3</span><span>✓ done clean · ↻ done with a miss · bold = where you are</span></div></div>';
 run(D)};
-window.SB.version='v1.3.0';
+window.SB.version='v1.4.0';
 window.SS=function(D,el){addCss();var box=typeof el=='string'?document.getElementById(el):el||document.getElementById('sb');if(!box){box=document.createElement('div');document.body.appendChild(box)}
 var n=0,keys=[],h='',first=1,me=D.me;
 function c(i){return's'+((((i-1)%7)+7)%7+1)}
@@ -79,7 +80,7 @@ if(U.m||U.hint)h+='<div class="hint"><div class="q"><p class="lab">Hint · your 
 return h+'</div>'}
 function nav(){var h='';P.forEach(function(x,i){var s=S[x.id];h+='<button data-g="'+i+'"'+(i==cur?' class="cur" aria-current="step"':'')+'>'+(x.c||x.id)+(s.done?(s.miss?' ↻':' ✓'):'')+'</button>'});NV.innerHTML=h+'<button data-g="'+N+'"'+(cur>=N?' class="cur" aria-current="step"':'')+'>Summary</button>'+(D.next?'<span class="lab" style="align-self:center">more on the board below ↓</span>':'')}
 function cnt(){var d=0,c=0;P.forEach(function(x){var s=S[x.id];if(s.done){d++;if(!s.miss)c++}});return[d,c]}
-function deep(x){var d=x.d;if(!d)return'';var h='<div class="hint"><div class="q"><p class="lab">Go deeper · '+(x.c||x.id)+'</p><p><b>Method:</b> '+d[0]+'</p></div>';d[1].forEach(function(t,i){h+='<div class="step"><p class="hd"><span class="num '+cs(i)+'">'+(i+1)+'</span><b>'+t[0]+'</b></p><p class="why">'+t[1]+'</p></div>'});if(d[2])h+='<div class="step"><p class="lab">Memorize</p>'+d[2]+'</div>';return h+'<div class="q"><p class="lab">Twin example</p><p>'+d[3]+'</p></div></div>'}
+function deep(x){var d=x.d;if(!d)return'';var h='<div class="hint"><div class="q"><p class="lab">Go deeper · '+(x.c||x.id)+'</p>'+(d[0]?'<p><b>Method:</b> '+d[0]+'</p>':'')+'</div>';(d[1]||[]).forEach(function(t,i){h+='<div class="step"><p class="hd"><span class="num '+cs(i)+'">'+(i+1)+'</span><b>'+t[0]+'</b></p><p class="why">'+t[1]+'</p></div>'});if(d[2])h+='<div class="step"><p class="lab">Memorize</p>'+d[2]+'</div>';return h+(d[3]?'<div class="q"><p class="lab">Twin example</p><p>'+d[3]+'</p></div>':'')+'</div>'}
 function render(){nav();var k=cnt();$('fill').style.width=Math.round(100*k[0]/N)+'%';if(cur>=N)return end(k);
 var x=P[cur],s=S[x.id],h='<div class="q">'+x.q+'</div>';
 $('stg').textContent='Part '+(x.c||x.id)+' · step '+Math.min(s.f+1,x.fs.length)+' of '+x.fs.length+' · '+k[0]+' of '+N+' parts done';
