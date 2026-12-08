@@ -1,5 +1,5 @@
 var SBBASE=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
-/* study-board v1.7.2 · engine for color-coded study boards · github.com — see README */
+/* study-board v1.7.3 · engine for color-coded study boards · github.com — see README */
 function r1(v){return Math.round(v*10)/10}
 function fr(t,b){return'<span class="f"><span>'+t+'</span><span>'+b+'</span></span>'}
 var SBK={'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'o','ん':'n','ぁ':'a','ぃ':'i','ぅ':'u','ぇ':'e','ぉ':'o','ゔ':'vu'};
@@ -27,7 +27,7 @@ if(!box){box=document.createElement('div');document.body.appendChild(box)}
 var hc=D.parts.some(function(x){return(x.fs||[]).some(function(F){return F.c&&F.c.length})});
 box.innerHTML='<div class="board"><p class="lab">'+esc(D.title||'Study board')+'</p>'+(hc?'<p class="how">Try first. Stuck? Open a clue, then try again. Each new clue opens after a try.</p>':'')+'<div class="nav" id="nav" aria-label="Parts"></div><p class="lab" id="stg">Loading</p><div class="bar"><span id="fill"></span></div><div id="main"><div class="q">Loading your board…</div></div><div class="pin"><button id="bk">← Back</button><button id="nx">Next part →</button><span class="lab" id="note" role="status"></span></div><div class="key"><span><span class="sw s1"></span>step 1</span><span><span class="sw s2"></span>step 2</span><span><span class="sw s3"></span>step 3</span><span>✓ done solo · ↻ done with a clue or a miss · bold = where you are</span></div></div>';
 run(D)};
-window.SB.version='v1.7.2';
+window.SB.version='v1.7.3';
 window.SS=function(D,el){addCss();var box=typeof el=='string'?document.getElementById(el):el||document.getElementById('sb');if(!box){box=document.createElement('div');document.body.appendChild(box)}
 var n=0,keys=[],h='',first=1,me=D.me;
 function c(i){return's'+((((i-1)%7)+7)%7+1)}
@@ -151,7 +151,8 @@ else if(a=='photo')ask(D.photo||'I finished my study board. I am attaching one p
 else if(a=='wipe'){if(!erase){erase=1;render()}else{erase=0;fresh(1);save();render()}}
 else if(a=='retry')render()})});
 M.addEventListener('input',function(e){if(e.target&&e.target.id=='sbin')U.val=e.target.value});
-M.addEventListener('keydown',function(e){if(e.target&&e.target.id=='sbin'&&(e.key=='Enter'||e.keyCode==13)){e.preventDefault();T(check)}});
+M.addEventListener('keydown',function(e){if(e.target&&e.target.id=='sbin'&&(e.key=='Enter'||e.keyCode==13)){e.preventDefault();U.foc=1;T(check)}});
+document.addEventListener('keydown',function(e){if(e.key!='Enter'&&e.keyCode!=13)return;var t=e.target;if(t&&(t.id=='sbin'||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)))return;var o=['next','chk','show','rv','cb'],i,b;for(i=0;i<o.length;i++){b=M.querySelector('[data-a="'+o[i]+'"]');if(b){e.preventDefault();U.foc=1;b.click();return}}var q=$('sbin');if(q){e.preventDefault();try{q.focus()}catch(x){}}});
 fresh();try{load(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
 T(render);
 if(window.claude&&typeof window.claude.use=='function'){Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(r){var db=r[0],us=r[1];if(!db||!us)return null;return us.id().then(function(id){if(!id)return;var rf=db.doc('data/users/'+id+'/'+KEY),to=setTimeout(function(){note('Saved progress is still loading.')},10000);return rf.get().then(function(sn){clearTimeout(to);note('');if(sn.exists&&!touched){load(sn.data());U={tried:{},seq:[]};T(render)}ref=rf;if(touched)push()},function(){clearTimeout(to);note('')})})}).catch(function(){})}
