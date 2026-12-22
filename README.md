@@ -13,18 +13,19 @@ Load it through jsDelivr, pinned to a commit so it never changes under a board:
 <script>SB({ key: 'demo', title: 'Demo', parts: [ /* … */ ] });</script>
 ```
 
-A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL. `window.SB.version` names the release (v1.10.0).
+A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL. `window.SB.version` names the release (v1.11.0).
 
 This repository holds only the engine. No problems, answer keys, or personal data belong here.
 
-## Visual design system (v1.10.0)
+## Visual design system (v1.11.0)
 
 Styling is separate from teaching logic: every color, size and state lives in `board.css`, and `board.js` only puts class names on the page. To change the look, edit `board.css`, run `node tools/build.js`, and commit both files. The check fails if they differ.
 
 - **Tokens** sit at the top of `board.css` (`--sb-*`): the palette, spacing, corner radius, tap size and font. The older names that board content uses (`--surface-2`, `--text-secondary`, `--c1` to `--c7`) point to them. Boards are always dark, whatever the host page uses.
-- **Color meaning**: sage is the main action and progress, ochre is a hint or a part that needed help, terracotta is a miss, and the positive green is correct. An icon or a word always goes with the color.
+- **Color meaning**: surfaces are neutral graphite. Slate blue marks the main action, progress and the current step. Warm stone marks hints. Muted green is correct, muted amber is a tip or a part that needed help, and muted red is a miss. An icon or a word always goes with the color.
+- **Step numbers** show state, not a subject color: slate for the current step, muted for a finished one. `s1` to `s7` inside board content stay slate, stone or neutral, except on Japanese boards.
 - **Subject variants** share one layout. `sub:'es'` or `sub:'ja'` on `SB` or `SS` picks one, and `sub:''` turns it off. Without `sub`, kana anywhere in the board means Japanese, and a title or placeholder with "español" or "Spanish" means Spanish.
-- **Japanese grammar colors** come first on Japanese boards: `s1` stem, `s4` connector, `s2` negative, `s3` exception, `s6` past. Step numbers turn neutral there, and smaller-step pieces take their color from the grammar word in their label.
+- **Japanese grammar colors** come first on Japanese boards: `s1` stem, `s4` connector, `s2` negative, `s3` exception, `s6` past. The values are fixed: stem `#85B7EB`, connector `#F0997B`, negative `#5DCAA5`, exception `#AFA9EC`, past `#FAC775`. Smaller-step pieces take their color from the grammar word in their label.
 
 New optional fields, all shown as text in the board's own words:
 
