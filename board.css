@@ -1,49 +1,192 @@
-.board{--c1:#185FA5;--c2:#0F6E56;--c3:#534AB7;--c4:#993C1D;--c5:#993556;--c6:#854F0B;--c7:#3B6D11;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:20px 16px;font-size:16px;line-height:1.6;color:var(--text-primary)}
-[data-mode="dark"] .board{--c1:#85B7EB;--c2:#5DCAA5;--c3:#AFA9EC;--c4:#F0997B;--c5:#ED93B1;--c6:#FAC775;--c7:#97C459}
-@media (prefers-color-scheme:dark){:root:not([data-mode]) .board{--c1:#85B7EB;--c2:#5DCAA5;--c3:#AFA9EC;--c4:#F0997B;--c5:#ED93B1;--c6:#FAC775;--c7:#97C459}}
-.s1{color:var(--c1)}.s2{color:var(--c2)}.s3{color:var(--c3)}.s4{color:var(--c4)}.s5{color:var(--c5)}.s6{color:var(--c6)}.s7{color:var(--c7)}
+/* study-board styles. This file is the only place to edit the look.
+   Run `node tools/build.js` after a change: it copies these rules into board.js. */
+
+/* 1. Design tokens */
+.board{
+  color-scheme:dark;
+  accent-color:var(--sb-accent);
+  /* graphite surfaces; --sb-field is the deeper well that answers are typed into */
+  --sb-bg:#17191E;--sb-surface:#22252C;--sb-raised:#2C3039;--sb-field:#111317;--sb-line:#414650;--sb-line-strong:#6F7886;
+  --sb-text:#F0F0ED;--sb-text-2:#B5BAC3;--sb-muted:#8D95A1;
+  /* slate for actions, stone for hints, then the three feedback states */
+  --sb-accent:#A6B8CC;--sb-accent-hover:#B9C9DA;--sb-warm:#B7AA98;
+  --sb-positive:#91B6A0;--sb-caution:#C9AD7B;--sb-error:#C68E88;--sb-focus:#D5E2F0;
+  --sb-ok-bg:#1E2624;--sb-no-bg:#292224;--sb-tip-bg:#282622;
+  --sb-1:8px;--sb-2:12px;--sb-3:16px;--sb-4:24px;--sb-5:32px;
+  --sb-r:10px;--sb-r-lg:12px;--sb-tap:48px;--sb-ease:.14s ease-out;
+  --sb-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+  /* s1 to s7 mark pieces inside board content. Outside Japanese they stay slate, stone or neutral. */
+  --c1:var(--sb-accent);--c2:var(--sb-warm);--c3:var(--sb-text);--c4:var(--sb-accent);--c5:var(--sb-warm);--c6:var(--sb-text);--c7:var(--sb-text-2);
+  /* names that board content already uses */
+  --surface-1:var(--sb-bg);--surface-2:var(--sb-surface);--bg-neutral:var(--sb-surface);--border:var(--sb-line);--radius:var(--sb-r);
+  --text-primary:var(--sb-text);--text-secondary:var(--sb-text-2);--text-muted:var(--sb-muted);--text-danger:var(--sb-error);
+  --text-accent:var(--sb-accent);--bg-accent:var(--sb-raised);--border-accent:var(--sb-accent);
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans JP",monospace;
+  box-sizing:border-box;background:var(--sb-bg);border:1px solid var(--sb-line);border-radius:var(--sb-r-lg);
+  padding:20px var(--sb-3);color:var(--sb-text);font:400 16px/1.6 var(--sb-font);overflow-wrap:break-word;text-align:left
+}
+.board *,.board *::before,.board *::after{box-sizing:border-box}
+
+/* 2. Subject variants: color meaning only, never layout */
+/* Spanish: the phrase to produce in slate, the objective in stone */
+.board.sb-es .qs .q.ask b{color:var(--sb-accent)}
+.board.sb-es .obj{color:var(--sb-warm)}
+/* Japanese grammar colors, fixed: 1 stem, 2 negative, 3 exception, 4 connector, 6 past */
+.board.sb-ja{--c1:#85B7EB;--c2:#5DCAA5;--c3:#AFA9EC;--c4:#F0997B;--c5:#ED93B1;--c6:#FAC775;--c7:#97C459;-webkit-locale:"ja";font-size:17px;line-height:1.7}
+.board .s0{color:var(--sb-text)}
+.board .s1{color:var(--c1)}.board .s2{color:var(--c2)}.board .s3{color:var(--c3)}.board .s4{color:var(--c4)}.board .s5{color:var(--c5)}.board .s6{color:var(--c6)}.board .s7{color:var(--c7)}
+
+/* 3. Type */
 .board p{margin:0}
-.board b{font-weight:500}
-.lab{font-size:13px;color:var(--text-secondary)}
-.big{font-size:22px;line-height:1.5}
-.q,.turn{background:var(--bg-neutral);border-radius:var(--radius);padding:14px 16px;margin-top:12px}
-.board>.q:first-child{margin-top:0}
-.step{padding:16px 0}
-.step+.step,.hint,.hint+.step{border-top:0.5px solid var(--border)}
-.hint{margin-top:14px}
-.hd{display:flex;align-items:center;gap:10px}
-.num{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
-.why{font-size:15px;color:var(--text-secondary);padding:4px 0 10px}
-.work{font-family:var(--font-mono);font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.jn{font-family:var(--font-mono);font-size:16px;padding-top:8px}
-.f{display:inline-flex;flex-direction:column;align-items:center}
-.f>:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding-top:8px}
-.q+.row{padding-top:12px}
-.pc{display:inline-flex;flex-direction:column;align-items:center;font-size:15px}
-.pc>:first-child{font-size:22px;line-height:1.5;border-bottom:2px solid currentColor;padding:0 4px}
-.pc .m{font-size:13px;color:var(--text-secondary)}
-.blank>:first-child{border:1.5px dashed currentColor;border-radius:var(--radius);min-width:44px;text-align:center}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:10px}
-.tiles{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
-.opts button,.tiles button{min-height:54px;min-width:68px;line-height:1.3;font-size:17px;padding:6px 10px}
-.opts small,.tiles small{display:block;font-size:13px;color:var(--text-secondary)}
-.board button:disabled{color:var(--text-muted);opacity:.45;border-style:dashed;cursor:default}
-.board button:disabled,.board button:disabled *{text-decoration:line-through}
-.board button:disabled::after{content:'✗ tried';display:block;font-size:12px;text-decoration:none}
-.bar{height:4px;background:var(--bg-neutral);border-radius:2px;margin:6px 0}
-.bar span{display:block;height:4px;width:0;border-radius:2px;background:var(--c2)}
-.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--text-secondary);padding-top:14px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:6px}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
-.ch{width:100%;border-collapse:collapse;font-size:15px}
-.ch td,.ch th{padding:6px 4px;border-top:0.5px solid var(--border);text-align:left;vertical-align:top}
-.ch th{font-size:13px;color:var(--text-secondary);font-weight:400;border-top:0}
-.mono{font-family:var(--font-mono);font-size:15px;white-space:pre-wrap}
-.err{color:var(--text-danger);font-size:13px}
-.board button.on{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
-.nav{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 8px}
-.nav button{min-height:40px;padding:2px 10px;font-size:14px}
-.nav button.cur{border:2px solid var(--text-primary);font-weight:500}
-.pin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:0.5px solid var(--border);margin-top:14px;padding-top:12px;position:sticky;bottom:0;background:var(--surface-2)}
-.figs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:6px}
+.board b{font-weight:600}
+.board .lab{font-size:14px;line-height:1.45;color:var(--sb-text-2)}
+.board .big{font-size:22px;line-height:1.45}
+.board .mono{font-family:var(--font-mono);font-size:15px;white-space:pre-wrap}
+.board .err{color:var(--sb-caution)}
+.board ::selection{background:var(--sb-accent);color:var(--sb-bg)}
+.board .gap{padding-top:var(--sb-1)}
+
+/* 4. Lesson header and progress */
+.board .ttl{margin:0;font-size:18px;font-weight:600;line-height:1.35;color:var(--sb-text)}
+.board .obj{margin-top:4px;font-size:15px;color:var(--sb-text-2)}
+.board .prog{margin-top:var(--sb-2)}
+.board .bar{height:3px;background:var(--sb-raised);border-radius:2px;margin:var(--sb-1) 0 0;overflow:hidden}
+.board .bar span{display:block;height:3px;width:0;border-radius:2px;background:var(--sb-accent);transition:width var(--sb-ease)}
+.board .nav{display:flex;flex-wrap:wrap;gap:var(--sb-1);align-items:center;padding:var(--sb-2) 0 0}
+.board .nav button{min-height:44px;min-width:44px;padding:2px 12px;font-size:14px;font-weight:500;background:transparent;border-color:var(--sb-line);color:var(--sb-muted)}
+.board .nav button.solo{color:var(--sb-positive)}
+.board .nav button.helped{color:var(--sb-caution)}
+.board .nav button.cur{background:var(--sb-raised);border-color:var(--sb-accent);color:var(--sb-text);font-weight:600}
+.board #main{container-type:inline-size;margin-top:20px}
+
+/* 5. Question card: the most prominent thing on the board */
+.board .q,.board .turn{background:var(--sb-surface);border:1px solid var(--sb-line);border-radius:var(--sb-r);padding:14px var(--sb-3);margin-top:var(--sb-2)}
+.board>.q:first-child,.board #main>.q:first-child,.board .qs>.q:first-child{margin-top:0}
+.board .q.ask{background:var(--sb-raised);border-color:var(--sb-line-strong);border-radius:var(--sb-r-lg);padding:20px var(--sb-3);font-size:21px;line-height:1.5}
+.board .q.ask .lab{margin-bottom:6px}
+@container (min-width:660px){
+  .board .qs.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sb-3);align-items:start}
+  .board .qs.two>.q{margin-top:0}
+}
+
+/* 6. Steps */
+.board .step{padding:20px 0}
+.board .step+.step,.board .hint,.board .hint+.step{border-top:1px solid var(--sb-line)}
+.board .hint{margin-top:var(--sb-3)}
+.board .hd{display:flex;align-items:center;gap:10px;font-size:17px;line-height:1.4}
+.board .num{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+/* step numbers carry state, never a subject color: current is slate, finished is muted */
+.board .num{color:var(--sb-text-2);border-color:var(--sb-line-strong)}
+.board.exam .step:not(.done) .num{color:var(--sb-accent);border-color:var(--sb-accent)}
+.board .hint .num,.board.exam .hint .step .num{color:var(--sb-text-2);border-color:var(--sb-line-strong)}
+.board .done .num,.board.exam .step.done .num{color:var(--sb-muted);border-color:var(--sb-line)}
+/* Japanese: numbers stay neutral, so slate is never read as the stem color */
+.board.sb-ja.exam .step:not(.done) .num,.board.sb-ja .num{color:var(--sb-text-2);border-color:var(--sb-line-strong)}
+.board .done{padding:var(--sb-3) 0}
+.board .done .hd{font-size:15px;color:var(--sb-text-2)}
+.board .done .hd b{font-weight:500}
+.board .ans{padding-top:4px;font-weight:500;color:var(--sb-text)}
+.board .why{font-size:15px;color:var(--sb-text-2);padding:4px 0 10px}
+.board .done .why{padding-bottom:0}
+.board .note1{padding:4px 0 6px}
+.board .work{font-size:16px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sb-1)}
+.board .jn{font-size:17px;padding-top:var(--sb-1)}
+.board .f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+.board .f>:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+/* what this step is looking for */
+.board .now{margin-top:var(--sb-2);padding:2px 0 2px var(--sb-2);border-left:2px solid var(--sb-accent);font-size:16px;line-height:1.5}
+.board .now .to{color:var(--sb-text-2)}
+
+/* 7. Controls: default, hover, active, focus, disabled */
+.board button{appearance:none;margin:0;min-height:var(--sb-tap);padding:8px 16px;border:1px solid var(--sb-line-strong);border-radius:var(--sb-r);background:transparent;color:var(--sb-text);font:500 16px/1.3 var(--sb-font);cursor:pointer;touch-action:manipulation;transition:background-color var(--sb-ease),border-color var(--sb-ease),color var(--sb-ease)}
+.board button:active{background:var(--sb-raised)}
+.board button.pri,.board button.pri:active{background:var(--sb-accent);border-color:var(--sb-accent);color:var(--sb-bg);font-weight:600}
+.board button.quiet{border-color:var(--sb-line);color:var(--sb-text-2)}
+.board button.clueb{border-color:var(--sb-warm);color:var(--sb-warm)}
+.board button.warn{border-color:var(--sb-error);color:var(--sb-error)}
+.board button.on{background:var(--sb-bg);border-color:var(--sb-accent);color:var(--sb-accent)}
+@media (hover:hover){
+  .board button:not(:disabled):hover{background:var(--sb-raised);border-color:var(--sb-text-2)}
+  .board button.pri:not(:disabled):hover{background:var(--sb-accent-hover);border-color:var(--sb-accent-hover)}
+  .board .opts button:not(:disabled):hover,.board .tiles button:not(:disabled):not(.on):hover{background:var(--sb-raised)}
+  .board .sbin input:hover{border-color:var(--sb-text-2)}
+}
+.board button:focus-visible,.board .sbin input:focus-visible,.board summary:focus-visible{outline:2px solid var(--sb-focus);outline-offset:2px}
+.board button:disabled{background:transparent;border-style:dashed;border-color:var(--sb-line);color:var(--text-muted);cursor:default}
+.board .tiles button:disabled>*,.board .opts button:disabled>*,.board .tiles button:disabled,.board .opts button:disabled{text-decoration:line-through}
+.board .tiles button:disabled::after,.board .opts button:disabled::after{content:'✗ tried';display:inline-block;width:100%;font-size:13px;text-decoration:none}
+.board .ctrl{display:flex;flex-wrap:wrap;gap:var(--sb-1);padding-top:var(--sb-2)}
+.board .pin{display:flex;flex-wrap:wrap;gap:var(--sb-1);align-items:center;border-top:1px solid var(--sb-line);margin-top:20px;padding:var(--sb-2) 0;position:sticky;bottom:0;z-index:1;background:var(--sb-bg)}
+
+/* 8. Answer fields */
+.board .sbin{display:flex;gap:var(--sb-1);padding-top:var(--sb-2)}
+.board .sbin input{appearance:none;flex:1;min-width:0;width:100%;margin:0;min-height:52px;padding:0 14px;border:1px solid var(--sb-line-strong);border-radius:var(--sb-r);background:var(--sb-field);color:var(--sb-text);font:400 18px/1.4 var(--sb-font);transition:border-color var(--sb-ease)}
+.board .sbin input::placeholder{color:var(--text-muted);opacity:1}
+.board .sbin input:focus{border-color:var(--sb-accent)}
+.board .sbin input.bad{border-color:var(--sb-error)}
+.board .sbin button{min-height:52px;min-width:88px}
+.board .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sb-1);padding-top:var(--sb-2)}
+.board .tiles{display:flex;flex-wrap:wrap;gap:var(--sb-1);padding-top:var(--sb-2)}
+.board .opts button:not(:disabled),.board .tiles button:not(:disabled):not(.on){background:var(--sb-surface)}
+.board .opts button,.board .tiles button{min-height:54px;min-width:68px;font-size:17px;padding:6px 12px}
+.board .opts small,.board .tiles small{display:block;font-size:14px;color:var(--sb-text-2)}
+.board .tiles.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:340px}
+.board .tiles.keys .wide{grid-column:1/-1}
+
+/* 9. Hints, vague to specific */
+.board .clue{background:var(--sb-surface);border:1px solid var(--sb-line);border-left:2px solid var(--sb-warm);border-radius:var(--sb-r);padding:var(--sb-2) var(--sb-3);margin-top:var(--sb-1);font-size:16px;line-height:1.55}
+.board .clue>b:first-child{display:block;font-size:14px;font-weight:500;color:var(--sb-warm)}
+.board .clue.sub{border-left-color:var(--sb-accent)}
+.board .clue.sub>b:first-child{color:var(--sb-accent)}
+.board .pcs{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+.board .pcs .pc{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid currentColor;font-size:15px;font-weight:500}
+
+/* 10. Feedback and explanation */
+.board .fb{margin-top:var(--sb-2);padding:var(--sb-2) var(--sb-3);border-radius:var(--sb-r);border:1px solid var(--sb-caution);background:var(--sb-tip-bg);font-size:16px;line-height:1.5}
+.board .fb.ok{border-color:var(--sb-positive);background:var(--sb-ok-bg)}
+.board .fb.no{border-color:var(--sb-error);background:var(--sb-no-bg)}
+.board .finish{margin:var(--sb-3) 0 var(--sb-1);padding:var(--sb-3);border:1px solid var(--sb-positive);border-radius:var(--sb-r);background:var(--sb-ok-bg)}
+.board .finish .why{padding-bottom:0}
+.board .finish .aff,.board .aff{padding-top:var(--sb-1);font-size:16px;font-weight:500}
+.board .finish .q{background:transparent}
+.board .teach{background:var(--sb-surface);border:1px solid var(--sb-line);border-radius:var(--sb-r);padding:var(--sb-2) var(--sb-3);margin-top:var(--sb-2);font-size:16px}
+.board .teach>b:first-child{display:block;font-size:14px;font-weight:500;color:var(--sb-warm)}
+
+/* 11. Mastery, mistake records, review cards */
+.board .res{margin-left:auto;flex:none;padding:1px 10px;border:1px solid var(--sb-line);border-radius:999px;font-size:13px;font-weight:500;line-height:1.6;color:var(--sb-text-2);white-space:nowrap}
+.board .res.ok{color:var(--sb-positive)}
+.board .res.no{color:var(--sb-caution)}
+.board .recs{list-style:none;margin:var(--sb-3) 0 0;padding:0}
+.board .recs li{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--sb-1);margin:0;padding:12px 0;border-top:1px solid var(--sb-line)}
+.board .recs li:last-child{border-bottom:1px solid var(--sb-line)}
+.board .recs li>span:first-child{min-width:0}
+.board .q.rvw{border-left:2px solid var(--sb-caution)}
+
+/* 12. Reference sheets and piece rows */
+.board .row{display:flex;flex-wrap:wrap;gap:var(--sb-2) 10px;align-items:flex-start;padding-top:var(--sb-1)}
+.board .q+.row{padding-top:var(--sb-2)}
+.board .row .pc{display:inline-flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.5}
+.board .row .pc>:first-child{font-size:24px;line-height:1.5;border-bottom:2px solid currentColor;padding:0 4px}
+.board .row .pc>:nth-child(2){padding-top:4px}
+.board .row .pc .m{font-size:14px;color:var(--sb-text-2)}
+.board .row .blank>:first-child{border:1.5px dashed currentColor;border-radius:var(--sb-r);min-width:44px;text-align:center}
+.board .turn{border-color:var(--sb-accent);margin-top:var(--sb-4)}
+.board .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--sb-text-2);padding-top:var(--sb-2)}
+/* a color key only helps where color has a fixed meaning */
+.board.sheet:not(.sb-ja) .key{display:none}
+.board .sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:6px}
+.board .ch{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.board .ch td,.board .ch th{padding:10px var(--sb-1);border-top:1px solid var(--sb-line);text-align:left;vertical-align:top}
+.board .ch th{font-size:14px;color:var(--sb-text-2);font-weight:500;border-top:0;border-bottom:1px solid var(--sb-line-strong)}
+.board .ch td:first-child,.board .ch th:first-child{padding-left:0}
+.board .figs{display:flex;flex-wrap:wrap;gap:var(--sb-1);justify-content:center;padding-top:6px}
+.board.sheet>.q:first-of-type{margin-top:var(--sb-3)}
+.board .help{font-size:14px;color:var(--sb-text-2)}
+.board .help summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style-position:inside}
+.board .help summary::before{content:"+";width:18px;font-size:18px}
+.board .help[open] summary::before{content:"−"}
+.board .help summary::-webkit-details-marker{display:none}
+
+@media (max-width:359px){.board{padding:var(--sb-3) var(--sb-2)}}
+@media (min-width:760px){.board{padding:var(--sb-4) var(--sb-5)}.board .q.ask{font-size:23px;padding:var(--sb-4)}}
+@media (prefers-reduced-motion:reduce){.board *{transition:none!important}}
