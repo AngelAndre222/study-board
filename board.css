@@ -8,9 +8,9 @@
   /* graphite surfaces; --sb-field is the deeper well that answers are typed into */
   --sb-bg:#17191E;--sb-surface:#22252C;--sb-raised:#2C3039;--sb-field:#111317;--sb-line:#414650;--sb-line-strong:#6F7886;
   --sb-text:#F0F0ED;--sb-text-2:#B5BAC3;--sb-muted:#8D95A1;
-  /* slate for actions, stone for hints, then the three feedback states */
+  /* slate for actions, stone as the quiet accent, then green correct, amber help, red wrong */
   --sb-accent:#A6B8CC;--sb-accent-hover:#B9C9DA;--sb-warm:#B7AA98;
-  --sb-positive:#91B6A0;--sb-caution:#C9AD7B;--sb-error:#C68E88;--sb-focus:#D5E2F0;
+  --sb-positive:#91B6A0;--sb-caution:#C9AD7B;--sb-error:#D98580;--sb-focus:#D5E2F0;
   --sb-ok-bg:#1E2624;--sb-no-bg:#292224;--sb-tip-bg:#282622;
   --sb-1:8px;--sb-2:12px;--sb-3:16px;--sb-4:24px;--sb-5:32px;
   --sb-r:10px;--sb-r-lg:12px;--sb-tap:48px;--sb-ease:.14s ease-out;
@@ -102,7 +102,7 @@
 .board button:active{background:var(--sb-raised)}
 .board button.pri,.board button.pri:active{background:var(--sb-accent);border-color:var(--sb-accent);color:var(--sb-bg);font-weight:600}
 .board button.quiet{border-color:var(--sb-line);color:var(--sb-text-2)}
-.board button.clueb{border-color:var(--sb-warm);color:var(--sb-warm)}
+.board button.clueb,.board button[data-a="hint"]{border-color:var(--sb-caution);color:var(--sb-caution)}
 .board button.warn{border-color:var(--sb-error);color:var(--sb-error)}
 .board button.on{background:var(--sb-bg);border-color:var(--sb-accent);color:var(--sb-accent)}
 @media (hover:hover){
@@ -134,10 +134,13 @@
 .board .tiles.keys .wide{grid-column:1/-1}
 
 /* 9. Hints, vague to specific */
-.board .clue{background:var(--sb-surface);border:1px solid var(--sb-line);border-left:2px solid var(--sb-warm);border-radius:var(--sb-r);padding:var(--sb-2) var(--sb-3);margin-top:var(--sb-1);font-size:16px;line-height:1.55}
-.board .clue>b:first-child{display:block;font-size:14px;font-weight:500;color:var(--sb-warm)}
+.board .clue{background:var(--sb-surface);border:1px solid var(--sb-line);border-left:2px solid var(--sb-caution);border-radius:var(--sb-r);padding:var(--sb-2) var(--sb-3);margin-top:var(--sb-1);font-size:16px;line-height:1.55}
+.board .clue>b:first-child{display:block;font-size:14px;font-weight:500;color:var(--sb-caution)}
 .board .clue.sub{border-left-color:var(--sb-accent)}
 .board .clue.sub>b:first-child{color:var(--sb-accent)}
+/* the older single hint, inside a step; Go deeper also uses .hint and stays neutral */
+.board .step>.hint>.q{border-left:2px solid var(--sb-caution)}
+.board .step>.hint>.q>.lab:first-child{color:var(--sb-caution)}
 .board .pcs{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
 .board .pcs .pc{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid currentColor;font-size:15px;font-weight:500}
 

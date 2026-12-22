@@ -1,0 +1,13 @@
+{
+  "name": "study-board",
+  "private": true,
+  "description": "Test commands only. The engine has no dependencies and no install step.",
+  "scripts": {
+    "test": "npm run test:quick && npm run test:browser",
+    "test:quick": "node test/check.js",
+    "test:browser": "node test/behavior.js && node test/layout.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
