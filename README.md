@@ -13,7 +13,7 @@ Load it through jsDelivr, pinned to a commit so it never changes under a board:
 <script>SB({ key: 'demo', title: 'Demo', parts: [ /* … */ ] });</script>
 ```
 
-A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL. `window.SB.version` names the release (v1.11.1).
+A pinned commit never changes. An update ships as a new commit, and boards switch to it by changing the commit in the URL. `window.SB.version` names the release (v1.11.2).
 
 Do not use that label to identify older files. Seven commits, from `4721855` to `2179893`, all say v1.8.1. Compare the commit or the file's SHA-256 instead.
 
@@ -39,6 +39,10 @@ New optional fields, all shown as text in the board's own words:
 - `tb:1` on a written (`w`) step: adds a teach-back prompt. A string replaces the default wording.
 
 The summary lists every part with how it went (solo, misses, clues, comes back). It never shows an answer, so a comeback try stays cold.
+
+## Results
+
+The summary shows how each part went. To record results, a host page sets `onPart`, which the engine calls with a part's result each time one is finished. The Log my results button was removed in v1.11.2.
 
 ## Clue ladder (v1.5.0)
 

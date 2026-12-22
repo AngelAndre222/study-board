@@ -16,10 +16,12 @@ async function play(browser, js, name, seed) {
     const pool = [];
     D.parts.forEach((x) => x.fs.forEach((F) => { if (F.t === 'c') { pool.push(...F.a, ...F.a, ...F.a, ...Object.keys(F.wr || {}), ...Object.keys(F.al || {}), F.a[0].slice(0, -1), 'zzz', ''); (F.b || []).forEach((z) => pool.push(...z.a, ...z.a)); } }));
     const id = (e) => e.id || ['data-a', 'data-k', 'data-o', 'data-g'].map((k) => (e.hasAttribute(k) ? k + '=' + e.getAttribute(k) : '')).join('');
+    // v1.11.2 removed the Log my results button, so older engines must not tap it either
+    const id2 = (e) => id(e) && id(e) !== 'data-a=log';
     const pick = (a) => a[R(a.length)];
     const own = () => JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
     for (let i = 0; i < ACTIONS; i++) {
-      const els = [...document.querySelectorAll('#main button:not(:disabled),#nav button,#bk,#nx')].filter(id).map((e) => [id(e), e]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      const els = [...document.querySelectorAll('#main button:not(:disabled),#nav button,#bk,#nx')].filter(id2).map((e) => [id(e), e]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
       const main = els.filter((x) => !/^data-g|^(bk|nx)$|wipe/.test(x[0]));
       const rare = els.filter((x) => /^data-a=(bd|pcs|cb|rev|clue)$/.test(x[0]));
       const input = document.querySelector('#sbin');
@@ -66,7 +68,7 @@ const sessions = (list, seeds) => list.flatMap((n) => Array.from({ length: seeds
     console.log(`${old} vs current: ${S.length} sessions, ${S.length * ACTIONS} actions, ${bad} sessions differ`);
   }
   const flat = runs.current.flat(), count = (re) => flat.filter((l) => re.test(l)).length;
-  const seen = { 'onPart calls': count(/^part /), 'typed tries': count(/^type$/), 'clues opened': count(/^tap data-a=clue$/), 'keypad taps': count(/^tap data-k/), 'comeback rounds': count(/^tap data-a=cb$/), 'result logs sent': count(/^send Log my/) };
+  const seen = { 'onPart calls': count(/^part /), 'typed tries': count(/^type$/), 'clues opened': count(/^tap data-a=clue$/), 'keypad taps': count(/^tap data-k/), 'comeback rounds': count(/^tap data-a=cb$/), 'photo messages sent': count(/^send /) };
   console.log('covered: ' + Object.entries(seen).map(([k, v]) => `${v} ${k}`).join(', '));
   for (const k in seen) if (!seen[k]) fail.push(`the sessions never reached: ${k}`);
   if (count(/^page error/)) fail.push('page errors: ' + flat.find((l) => /^page error/.test(l)));
@@ -101,19 +103,20 @@ const sessions = (list, seeds) => list.flatMap((n) => Array.from({ length: seeds
     for (const e of [by, other]) {
       const page = await open(browser, E[e], from === 'local' ? { local: { [n]: JSON.stringify(save) } } : { docs: { ['data/users/u1/' + n]: save } });
       await start(page, boards[n]);
-      // tapping the current part writes the restored state back out, then the log button reports it
+      // tapping the current part writes the restored state back out
       views.push(await page.evaluate(async (k) => {
         const text = () => [document.querySelector('#stg').textContent, ...[...document.querySelectorAll('#nav button')].map((b) => b.textContent)];
         const first = text();
         document.querySelector('#nav button.cur').click();
         const state = JSON.parse(localStorage.getItem(k));
         [...document.querySelectorAll('#nav button')].pop().click();
-        document.querySelector('[data-a=log]').click();
-        return { first, state, sent: LOG.filter((l) => /^send/.test(l)) };
+        return { first, state, summary: text(), log: !!document.querySelector('[data-a=log]') };
       }, n));
       await page.context().close();
     }
-    const [a, b] = views;
+    const [a, b] = views, now = by === 'current' ? a : b;
+    if (now.log) fail.push('the Log my results button is back');
+    delete a.log; delete b.log;
     opened++;
     if (JSON.stringify(a) !== JSON.stringify(b)) fail.push(`a ${by} ${n} save (${from}) opens differently in ${other}`);
     if (b.state.c !== save.c) fail.push(`${n}: position ${b.state.c}, saved ${save.c}`);
